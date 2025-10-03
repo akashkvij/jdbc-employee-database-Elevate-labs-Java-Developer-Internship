@@ -1,0 +1,175 @@
+
+
+import java.sql.*;
+import java.util.Scanner;
+
+public class EmployeeDBApp {
+  
+    static final String URL = "jdbc:mysql://localhost:3306/employee_db"; // Change DB name
+    static final String USER = "root";  // Change username
+    static final String PASS = "password";  // Change password
+
+    private Connection conn;
+
+    public EmployeeDBApp() {
+        try {
+            // Load JDBC driver (optional for modern versions)
+            Class.forName("com.mysql.cj.jdbc.Driver");
+            conn = DriverManager.getConnection(URL, USER, PASS);
+            System.out.println("✅ Connected to Database successfully!");
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+    }
+
+    
+    public void createTable() {
+        String sql = "CREATE TABLE IF NOT EXISTS employees (" +
+                "id INT PRIMARY KEY AUTO_INCREMENT," +
+                "name VARCHAR(100)," +
+                "designation VARCHAR(100)," +
+                "salary DOUBLE)";
+        try (Statement stmt = conn.createStatement()) {
+            stmt.execute(sql);
+            System.out.println("Table created successfully!");
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+    }
+
+  
+    public void addEmployee(String name, String designation, double salary) {
+        String sql = "INSERT INTO employees (name, designation, salary) VALUES (?, ?, ?)";
+        try (PreparedStatement pstmt = conn.prepareStatement(sql)) {
+            pstmt.setString(1, name);
+            pstmt.setString(2, designation);
+            pstmt.setDouble(3, salary);
+            pstmt.executeUpdate();
+            System.out.println(" Employee added successfully!");
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+    }
+
+    
+    public void viewEmployees() {
+        String sql = "SELECT * FROM employees";
+        try (Statement stmt = conn.createStatement();
+             ResultSet rs = stmt.executeQuery(sql)) {
+            System.out.println("\n Employee Records:");
+            while (rs.next()) {
+                System.out.println(rs.getInt("id") + " | " +
+                        rs.getString("name") + " | " +
+                        rs.getString("designation") + " | " +
+                        rs.getDouble("salary"));
+            }
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+    }
+
+    
+    public void updateEmployee(int id, String name, String designation, double salary) {
+        String sql = "UPDATE employees SET name=?, designation=?, salary=? WHERE id=?";
+        try (PreparedStatement pstmt = conn.prepareStatement(sql)) {
+            pstmt.setString(1, name);
+            pstmt.setString(2, designation);
+            pstmt.setDouble(3, salary);
+            pstmt.setInt(4, id);
+            int rows = pstmt.executeUpdate();
+            if (rows > 0)
+                System.out.println("Employee updated successfully!");
+            else
+                System.out.println(" Employee not found!");
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+    }
+
+    // Delete Employee
+    public void deleteEmployee(int id) {
+        String sql = "DELETE FROM employees WHERE id=?";
+        try (PreparedStatement pstmt = conn.prepareStatement(sql)) {
+            pstmt.setInt(1, id);
+            int rows = pstmt.executeUpdate();
+            if (rows > 0)
+                System.out.println("Employee deleted successfully!");
+            else
+                System.out.println("Employee not found!");
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+    }
+
+    // Close connection
+    public void close() {
+        try {
+            if (conn != null) conn.close();
+            System.out.println("Database connection closed.");
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+    }
+
+    // Main method with menu
+    public static void main(String[] args) {
+        EmployeeDBApp app = new EmployeeDBApp();
+        app.createTable();
+
+        Scanner sc = new Scanner(System.in);
+        while (true) {
+            System.out.println("\n====== Employee Database Menu ======");
+            System.out.println("1. Add Employee");
+            System.out.println("2. View Employees");
+            System.out.println("3. Update Employee");
+            System.out.println("4. Delete Employee");
+            System.out.println("5. Exit");
+            System.out.print("Enter choice: ");
+            int choice = sc.nextInt();
+
+            switch (choice) {
+                case 1:
+                    System.out.print("Enter Name: ");
+                    String name = sc.next();
+                    System.out.print("Enter Designation: ");
+                    String designation = sc.next();
+                    System.out.print("Enter Salary: ");
+                    double salary = sc.nextDouble();
+                    app.addEmployee(name, designation, salary);
+                    break;
+
+                case 2:
+                    app.viewEmployees();
+                    break;
+
+                case 3:
+                    System.out.print("Enter ID: ");
+                    int idU = sc.nextInt();
+                    System.out.print("Enter Name: ");
+                    String nameU = sc.next();
+                    System.out.print("Enter Designation: ");
+                    String designationU = sc.next();
+                    System.out.print("Enter Salary: ");
+                    double salaryU = sc.nextDouble();
+                    app.updateEmployee(idU, nameU, designationU, salaryU);
+                    break;
+
+                case 4:
+                    System.out.print("Enter ID: ");
+                    int idD = sc.nextInt();
+                    app.deleteEmployee(idD);
+                    break;
+
+                case 5:
+                    app.close();
+                    System.out.println("Exiting...");
+                    sc.close();
+                    System.exit(0);
+                    break;
+
+                default:
+                    System.out.println(" Invalid choice!");
+            }
+        }
+    }
+}

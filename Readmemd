@@ -1,0 +1,18 @@
+Employee Database App (Java JDBC)
+
+Overview
+This is a simple **Java JDBC-based Employee Database Application** built as part of the Java Developer Internship (Task 7).  
+It connects to a **MySQL/PostgreSQL database** and allows performing **CRUD operations** (Create, Read, Update, Delete) on employee records.
+
+---
+
+ Features
+-  Connect to MySQL/PostgreSQL using **JDBC**
+-  Create Employee table if not exists
+-  Add new employees
+-  View all employees
+-  Update employee details
+-  Delete employee records
+-  Menu-driven console application
+
+
